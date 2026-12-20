@@ -1,21 +1,59 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>SortScope · Лаборатория сортировок</title><link rel="stylesheet" href="style.css"></head><body>
-<main><header><span class="brand">◈ SORTSCOPE</span><span class="badge">Локальная лаборатория · v0.1</span></header>
-<section class="hero"><p class="eyebrow">01 / РАЗБИРАЕМ АЛГОРИТМЫ</p><h1>Сортировка <em>под лупой</em></h1><p>Смотри, как меняется массив, сравнивай операции и проверяй свою сортировку.</p></section>
-<div class="layout"><section class="panel setup" aria-label="Настройки эксперимента">
-<label for="algorithm">Алгоритм</label><select id="algorithm"><option value="bubble">Пузырьковая</option><option value="insertion">Вставками</option><option value="custom">Свой код · JS-подмножество</option></select>
-<label for="values">Вход: от 2 до 128 целых</label><textarea id="values" rows="2" spellcheck="false"></textarea>
-<div class="inline"><label for="profile">Тип данных</label><select id="profile"><option value="random">Перемешанные</option><option value="ordered">По возрастанию</option><option value="reverse">По убыванию</option></select><button id="generate" type="button">16 чисел</button></div>
-<label for="code">Код алгоритма</label><textarea id="code" rows="11" spellcheck="false"></textarea>
-<div class="actions"><button id="run" class="primary">Построить трассу</button><button id="restore">Код примера</button></div>
-<p class="notice" id="status" role="status"></p><p id="theory"></p>
-<details><summary>Как написать свой алгоритм</summary><p><code>n</code> — длина входа. Индексация с нуля. <code>read(i[, id])</code>, <code>write(i, v[, id])</code>, <code>swap(i, j[, id])</code> работают с входом без id. <code>compare(a, b)</code> сравнивает значения, а не индексы. <code>alloc(size)</code> возвращает id нулевого буфера, <code>free(id)</code> его освобождает.</p><p>Поддерживаются <code>let</code>, присваивание, <code>++</code>/<code>--</code> после имени, <code>for</code>, <code>while</code>, <code>if/else</code>, <code>break</code>, целые числа, арифметика, строгие сравнения и комментарии. В конце простых выражений нужна точка с запятой. Нет функций, объектов, строк, доступа к браузеру и файловой системе.</p></details>
+<main>
+<header class="masthead">
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M8 23v-6m5 6V12m5 11V8m5 15V14" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg> <span>SortScope</span></div>
+  <span class="badge">Работает без интернета</span>
+</header>
+<section class="hero"><h1>Лаборатория сортировок</h1><p>Проследи за сортировкой по шагам и сравни, сколько работы делают разные алгоритмы.</p></section>
+<nav class="primary-tabs" role="tablist" aria-label="Разделы SortScope">
+<button id="tab-visual" role="tab" aria-selected="true" aria-controls="panel-visual" tabindex="0">Визуализация</button>
+<button id="tab-custom" role="tab" aria-selected="false" aria-controls="panel-custom" tabindex="-1">Свой код</button>
+<button id="tab-growth" role="tab" aria-selected="false" aria-controls="panel-growth" tabindex="-1">Сложность</button>
+</nav>
+<div class="workbench" id="workspace" data-tab="visual">
+<section class="panel visual-panel" id="panel-visual" role="tabpanel" aria-labelledby="tab-visual" tabindex="0">
+<div class="visual-settings"><label for="algorithm">Алгоритм</label><select id="algorithm"><option value="bubble">Пузырьковая</option><option value="insertion">Вставками</option><option value="custom" disabled>Свой код (текущая трасса)</option></select>
+<details class="input-disclosure"><summary>Изменить входные данные</summary><div class="input-pop"><label for="values">Вход: от 2 до 128 целых</label><textarea id="values" rows="2" spellcheck="false"></textarea><div class="inline"><label for="profile">Тип данных</label><select id="profile"><option value="random">Перемешанные</option><option value="ordered">По возрастанию</option><option value="reverse">По убыванию</option></select><button id="generate" type="button">Создать 16 чисел</button></div></div></details></div>
 </section>
-<section class="panel lab" aria-label="Визуализация и плеер"><div class="vizhead"><div><p class="eyebrow">02 / ПЛЕЕР</p><h2>Входной массив</h2></div><div class="toggle"><button id="bars" aria-pressed="true">Столбцы</button><button id="tiles" aria-pressed="false">Плитки</button></div></div>
+<section class="panel editor" id="panel-custom" role="tabpanel" aria-labelledby="tab-custom" tabindex="0" hidden>
+<div class="vizhead"><div><p class="eyebrow">ЭКСПЕРИМЕНТ</p><h2>Свой алгоритм</h2></div><button id="restore">Вернуть пример</button></div>
+<p class="muted">Измени пример и нажми «Построить трассу». Затем запусти анимацию в плеере ниже. Используется тот же вход, что и во «Визуализации».</p>
+<div class="inline"><label for="code-language">Язык</label><select id="code-language"><option value="js">JavaScript</option><option value="python">Python</option><option value="cpp">C++</option></select></div>
+<label for="code">Код алгоритма</label><textarea id="code" rows="11" spellcheck="false"></textarea>
+<div class="actions"><button id="run" class="primary">Построить трассу</button><span id="editor-status" class="muted" role="status"></span></div>
+<details><summary>Справка по коду и API</summary><p><code>n</code> — длина входа. Индексация с нуля. <code>read(i[, id])</code>, <code>write(i, v[, id])</code> и <code>swap(i, j[, id])</code> работают с входом без id. <code>compare(a, b)</code> сравнивает значения, а не индексы. <code>alloc(size)</code> возвращает id нулевого буфера, <code>free(id)</code> его освобождает.</p><p id="help-js">В JavaScript поддерживаются <code>let</code>, присваивание, <code>++</code>/<code>--</code> после имени, <code>for</code>, <code>while</code>, <code>if/else</code>, <code>break</code>, целые числа, арифметика, строгие сравнения и комментарии. В конце простых выражений нужна точка с запятой. Нет функций, объектов, строк, доступа к браузеру и файловой системе.</p><p id="help-python" hidden>Python работает в браузере в ограниченном режиме. Доступны присваивание, <code>for … in range(...)</code>, <code>while</code>, <code>if/else</code>, <code>break</code>, целые числа и операции SortScope. Используй пробелы для отступов, без импортов, функций, списков и файлов.</p><p id="help-cpp" hidden>Ограниченный режим C++: пиши тело алгоритма, без <code>main</code> и <code>#include</code>. Доступны <code>int</code> с начальным значением, <code>for</code>, <code>while</code>, <code>if/else</code>, <code>break</code>, <code>++</code>/<code>--</code>, <code>+=</code>/<code>-=</code> и операции SortScope. Массивы доступны только через API SortScope.</p></details>
+</section>
+<div class="player-layout" id="player"><section class="panel lab" aria-label="Визуализация и плеер"><div class="vizhead"><div><p class="eyebrow" id="active-algorithm">ПУЗЫРЬКОВАЯ</p><h2>Массив по шагам</h2></div><div class="toggle" role="group" aria-label="Вид массива"><button id="bars" aria-pressed="true">Столбцы</button><button id="tiles" aria-pressed="false">Плитки</button></div></div>
+<div class="chart-legend" aria-hidden="true"><span><i></i> Значение</span><span><i></i> Текущая операция</span><span class="zero-guide">Линия = ноль</span></div>
 <div id="stage" aria-label="Текущее состояние входного массива"></div>
-<p class="pointer" id="event"></p><input type="range" min="0" max="0" value="0" id="seek" aria-label="Операция в трассе">
-<div class="controls"><button id="rewind" aria-label="В начало">⏮</button><button id="back" aria-label="Шаг назад">−1</button><button class="primary" id="play">Пуск</button><button id="next" aria-label="Шаг вперёд">+1</button><label for="speed">Скорость</label><select id="speed"><option value="2">2 оп/с</option><option selected value="12">12 оп/с</option><option value="60">60 оп/с</option><option value="250">250 оп/с</option></select></div>
-<div class="metrics" id="metrics"></div><details><summary>Что считается операцией и памятью</summary><p>Один вызов API — одна операция своей категории. Например, <code>swap</code> считается один раз, не как два чтения и две записи. Арифметика и служебные действия цикла не входят в счётчик. Память — число занятых ячеек дополнительных массивов. Вход, скалярные переменные, трасса и интерфейс не учитываются.</p></details>
+<div class="player-meta"><p class="pointer" id="event"></p><input type="range" min="0" max="0" value="0" id="seek" aria-label="Операция в трассе"></div>
+<div class="controls"><button class="primary" id="play">Пуск</button><button id="rewind" aria-label="В начало">↤</button><button id="back" aria-label="Шаг назад">−1</button><button id="next" aria-label="Шаг вперёд">+1</button><label for="speed">Скорость</label><select id="speed"><option value="2">2 оп/с</option><option selected value="12">12 оп/с</option><option value="60">60 оп/с</option><option value="250">250 оп/с</option></select></div>
+<p class="notice" id="status" role="status"></p><div class="key-metrics metrics" id="metrics"></div>
+
+<details><summary>Все счётчики и правила подсчёта</summary><div class="metrics" id="more-metrics"></div><p>Один вызов API — одна операция своей категории. Например, <code>swap</code> считается один раз, не как два чтения и две записи. Арифметика и служебные действия цикла не входят в счётчик. Память — число занятых ячеек дополнительных массивов. Вход, скалярные переменные, трасса и интерфейс не учитываются.</p></details>
+</section>
+<details class="panel algorithm-source" id="algorithm-source">
+<summary>Код алгоритма</summary>
+<div class="inline"><label for="source-language">Язык кода</label><select id="source-language"><option value="js">JavaScript</option><option value="python">Python</option><option value="cpp">C++</option></select></div>
+<p class="muted" id="source-caption"></p>
+<pre tabindex="0" aria-describedby="source-caption"><code id="source-code"></code></pre>
+</details>
+</div>
+<section class="panel growth" id="panel-growth" role="tabpanel" aria-labelledby="tab-growth" tabindex="0" hidden><div class="vizhead"><div><p class="eyebrow">ЭКСПЕРИМЕНТ</p><h2>Как растёт число операций</h2></div><button class="primary" id="growth">Сравнить размеры</button></div><p>Размеры: 16, 32, 64, 128. На каждом размере все алгоритмы получают копии одного и того же массива. Результаты эксперимента не доказывают сложность.</p>
+<div class="inline"><label for="growth-profile">Тип входа</label><select id="growth-profile"><option value="random">Перемешанные</option><option value="ordered">По возрастанию</option><option value="reverse">По убыванию</option></select><label class="check"><input type="checkbox" id="growth-custom"> Добавить свой код</label></div>
+<div id="growth-result" role="region" aria-label="Результаты эксперимента"></div>
+<details><summary>Теоретическая сложность встроенных сортировок</summary><p><strong>Пузырьковая с досрочным выходом:</strong> лучший случай Θ(n) на отсортированном массиве; средний и худший Θ(n²) по числу сравнений.</p><p><strong>Вставки со сдвигами:</strong> лучший случай Θ(n) на отсортированном массиве; средний и худший Θ(n²) по числу сравнений.</p><p>Для своего кода показаны только результаты измерений.</p></details>
 </section></div>
-<section class="panel growth"><div class="vizhead"><div><p class="eyebrow">03 / ЭКСПЕРИМЕНТ</p><h2>Как растёт число операций</h2></div><button id="growth">Сравнить размеры</button></div><p>Размеры 16, 32, 64, 128. На каждом размере все алгоритмы получают копии одного и того же массива. Тип данных задаётся слева. Это измерение на выбранных входах, не доказательство сложности.</p><div id="growth-result" role="region" aria-label="Результаты эксперимента"></div></section>
-<footer>Данные и алгоритмы остаются на устройстве.</footer></main>
-<script src="engine.js"></script><script src="app.js"></script></body></html>
+<footer>SortScope <span>Данные и код остаются на этом устройстве.</span></footer></main>
+<script src="src/core/data.js"></script>
+<script src="src/core/trace.js"></script>
+<script src="src/algorithms/sorting.js"></script>
+<script src="src/runners/js.js"></script>
+<script src="src/runners/python.js"></script>
+<script src="src/runners/cpp.js"></script>
+<script src="src/algorithms/sources.js"></script>
+<script src="engine.js"></script>
+<script src="src/ui/renderer.js"></script>
+<script src="src/ui/controller.js"></script>
+<script src="app.js"></script>
+</body></html>

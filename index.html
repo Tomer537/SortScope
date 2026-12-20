@@ -13,13 +13,27 @@
 <div class="workbench" id="workspace" data-tab="visual">
 <section class="panel visual-panel" id="panel-visual" role="tabpanel" aria-labelledby="tab-visual" tabindex="0">
 <div class="visual-settings"><label for="algorithm">Алгоритм</label><select id="algorithm"><option value="bubble">Пузырьковая</option><option value="insertion">Вставками</option><option value="custom" disabled>Свой код (текущая трасса)</option></select>
-<details class="input-disclosure"><summary>Изменить входные данные</summary><div class="input-pop"><label for="values">Вход: от 2 до 128 целых</label><textarea id="values" rows="2" spellcheck="false"></textarea><div class="inline"><label for="profile">Тип данных</label><select id="profile"><option value="random">Перемешанные</option><option value="ordered">По возрастанию</option><option value="reverse">По убыванию</option></select><button id="generate" type="button">Создать 16 чисел</button></div></div></details></div>
+<details class="input-disclosure" id="input-options">
+  <summary>Изменить входные данные</summary>
+  <div class="input-pop">
+    <label for="values">Вход: от 2 до 128 целых</label>
+    <textarea id="values" rows="2" spellcheck="false" aria-describedby="input-status" maxlength="1600"></textarea>
+    <div class="inline">
+      <label for="profile">Тип данных</label>
+      <select id="profile"><option value="random">Перемешанные</option><option value="ordered">По возрастанию</option><option value="reverse">По убыванию</option></select>
+      <button id="generate" type="button">Создать 16 чисел</button>
+      <button id="apply-input" type="button" class="primary">Применить массив</button>
+    </div>
+    <p id="input-status" role="status">Раздели числа пробелами, запятыми или точками с запятой.</p>
+  </div>
+</details></div>
 </section>
 <section class="panel editor" id="panel-custom" role="tabpanel" aria-labelledby="tab-custom" tabindex="0" hidden>
 <div class="vizhead"><div><p class="eyebrow">ЭКСПЕРИМЕНТ</p><h2>Свой алгоритм</h2></div><button id="restore">Вернуть пример</button></div>
 <p class="muted">Измени пример и нажми «Построить трассу». Затем запусти анимацию в плеере ниже. Используется тот же вход, что и во «Визуализации».</p>
 <div class="inline"><label for="code-language">Язык</label><select id="code-language"><option value="js">JavaScript</option><option value="python">Python</option><option value="cpp">C++</option></select></div>
-<label for="code">Код алгоритма</label><textarea id="code" rows="11" spellcheck="false"></textarea>
+<label for="code">Код алгоритма</label><textarea id="code" rows="11" spellcheck="false" maxlength="12000"></textarea>
+<p id="draft-status" class="muted draft-status">Черновик хранится в этом браузере, если доступно локальное хранилище.</p>
 <div class="actions"><button id="run" class="primary">Построить трассу</button><span id="editor-status" class="muted" role="status"></span></div>
 <details><summary>Справка по коду и API</summary><p><code>n</code> — длина входа. Индексация с нуля. <code>read(i[, id])</code>, <code>write(i, v[, id])</code> и <code>swap(i, j[, id])</code> работают с входом без id. <code>compare(a, b)</code> сравнивает значения, а не индексы. <code>alloc(size)</code> возвращает id нулевого буфера, <code>free(id)</code> его освобождает.</p><p id="help-js">В JavaScript поддерживаются <code>let</code>, присваивание, <code>++</code>/<code>--</code> после имени, <code>for</code>, <code>while</code>, <code>if/else</code>, <code>break</code>, целые числа, арифметика, строгие сравнения и комментарии. В конце простых выражений нужна точка с запятой. Нет функций, объектов, строк, доступа к браузеру и файловой системе.</p><p id="help-python" hidden>Python работает в браузере в ограниченном режиме. Доступны присваивание, <code>for … in range(...)</code>, <code>while</code>, <code>if/else</code>, <code>break</code>, целые числа и операции SortScope. Используй пробелы для отступов, без импортов, функций, списков и файлов.</p><p id="help-cpp" hidden>Ограниченный режим C++: пиши тело алгоритма, без <code>main</code> и <code>#include</code>. Доступны <code>int</code> с начальным значением, <code>for</code>, <code>while</code>, <code>if/else</code>, <code>break</code>, <code>++</code>/<code>--</code>, <code>+=</code>/<code>-=</code> и операции SortScope. Массивы доступны только через API SortScope.</p></details>
 </section>
@@ -54,6 +68,7 @@
 <script src="src/algorithms/sources.js"></script>
 <script src="engine.js"></script>
 <script src="src/ui/renderer.js"></script>
+<script src="src/ui/drafts.js"></script>
 <script src="src/ui/controller.js"></script>
 <script src="app.js"></script>
 </body></html>

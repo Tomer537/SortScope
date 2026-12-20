@@ -139,3 +139,25 @@ test('Both source previews reproduce the animated operations in all three langua
   }
  }
 });
+const Drafts=require('../src/ui/drafts');
+test('Editor drafts stay independent after reopening the page',()=>{
+ const bytes=new Map(),storage={getItem:k=>bytes.get(k)??null,setItem:(k,v)=>bytes.set(k,v)};
+ const samples={js:'// js',python:'# py',cpp:'// cpp'};
+ const first=Drafts.create(storage,samples,12000);
+ A.equal(first.save('js',''),true);
+ A.equal(first.save('python','# my draft'),true);
+ const next=Drafts.create(storage,samples,12000);
+ A.equal(next.get('js'),'');
+ A.equal(next.get('python'),'# my draft');
+ A.equal(next.get('cpp'),'// cpp');
+ A.equal(next.save('__proto__','invalid'),false);
+});
+test('Editor drafts still work in memory when storage access fails',()=>{
+ const fake={getItem(){throw Error('disabled')},setItem(){throw Error('disabled')}};
+ const d=Drafts.create(fake,{python:'example'},30);
+ A.equal(d.get('python'),'example');
+ A.equal(d.save('python','# edit'),false);
+ A.equal(d.get('python'),'# edit');
+ A.equal(d.save('python','x'.repeat(31)),false);
+ A.equal(d.get('python'),'# edit');
+});

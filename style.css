@@ -102,3 +102,6 @@ footer { margin-top:20px; padding:12px 0 20px; font-size:12px; border-top:1px so
 @media (prefers-reduced-motion:no-preference) {
  .bar-fill { transition:height .1s, bottom .1s }
 }
+.input-pop #input-status,.draft-status { margin:6px 0; min-height:1.5em; font-size:12px }
+.input-pop #input-status.error { color:var(--error) }
+#values[aria-invalid=true] { border-color:var(--error) }

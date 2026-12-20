@@ -6,7 +6,8 @@ let original=[],out=null,state=null,idx=0,mode='bars',playing=false,last=0,credi
 let active='bubble', dirtyInput=false, tab='visual';
 const tabs=['visual','custom','growth'];
 const samples={js:S.builtins.custom,python:SortPython.sample,cpp:SortCpp.sample};
-const draft={...samples};
+const getStorage=()=>{try{return window.localStorage}catch{return null}};
+const draft=SortDrafts.create(getStorage(),samples,S.LIMIT.source);
 const languageNames={js:'JavaScript',python:'Python',cpp:'C++'};
 const runners={js:S,python:SortPython,cpp:SortCpp};
 let language='js',appliedCustom=null;
@@ -49,6 +50,20 @@ function readInput(){
  return S.input(text.split(/[\s,;]+/).map(Number));
 }
 function notice(x,error){$('status').textContent=x;$('status').classList.toggle('error',!!error)}
+function inputNotice(x,error=false){
+ $('input-status').textContent=x;$('input-status').classList.toggle('error',error);
+ $('values').setAttribute('aria-invalid',String(error));
+}
+function saveDraft(){
+ const saved=draft.save(language,$('code').value);
+ $('draft-status').textContent=saved?'Черновик сохранён в этом браузере.':'Черновик сохранён до закрытия страницы.';
+ return saved;
+}
+function applyInput(){
+ const ok=build(active,true,true);
+ if(ok)inputNotice('Массив применён. Нажми «Пуск».');
+ return ok;
+}
 function editorNotice(x,error){$('editor-status').textContent=x;$('editor-status').classList.toggle('error',!!error)}
 function pause(){playing=false;$('play').textContent=idx&&idx===out?.frames.length?'Повторить':'Пуск';credit=0}
 function setupStage(){SortRenderer.setupStage(original,mode)}
@@ -64,7 +79,9 @@ function seek(to){
 function build(which,quiet=false,reuse=false){
  pause();
  try{
-  const fresh=readInput();
+  let fresh;
+  try{fresh=readInput();if($('values').getAttribute('aria-invalid')==='true')inputNotice('Вход проверен.');}
+  catch(e){inputNotice(e.message,true);throw e;}
   const custom=which==='custom'?(reuse&&appliedCustom?appliedCustom:{language,source:$('code').value}):null;
   const runner=custom?runners[custom.language]:S;
   const result=runner.run(runner.parse(custom?custom.source:S.builtins[which]),fresh);
@@ -118,16 +135,18 @@ $('algorithm').onchange=()=>{
  if(!build(selected,true))$('algorithm').value=active;
 };
 $('code-language').onchange=()=>{
- draft[language]=$('code').value;
+ saveDraft();
  language=$('code-language').value;
- $('code').value=draft[language];
+ $('code').value=draft.get(language);
+ $('draft-status').textContent='Черновик хранится в этом браузере, если доступно локальное хранилище.';
  for(const id of Object.keys(runners))$('help-'+id).hidden=language!==id;
  pause();editorNotice('Выбран '+languageNames[language]+'. Построй новую трассу.');
 };
-$('code').oninput=()=>{editorNotice('Код изменён. Построй новую трассу.');pause()};
-$('values').oninput=()=>{dirtyInput=true;notice('Вход изменён. Нажми «Пуск», чтобы применить.');pause();render()};
-$('generate').onclick=()=>{generate();build(active,true,true)};
-$('restore').onclick=()=>{$('code').value=samples[language];editorNotice('Пример восстановлен. Построй трассу.');pause()};
+$('code').oninput=()=>{saveDraft();editorNotice('Код изменён. Построй новую трассу.');pause()};
+$('values').oninput=()=>{dirtyInput=true;inputNotice('Нажми «Применить массив» или «Пуск».');notice('Вход изменён, шаги ещё не пересчитаны.');pause();render()};
+$('apply-input').onclick=applyInput;
+$('generate').onclick=()=>{generate();applyInput()};
+$('restore').onclick=()=>{$('code').value=samples[language];saveDraft();editorNotice('Пример восстановлен. Построй трассу.');pause()};
 $('run').onclick=()=>build('custom');$('growth').onclick=growth;
 $('profile').onchange=()=>{$('growth-profile').value=$('profile').value};
 $('bars').onclick=()=>setMode('bars');$('tiles').onclick=()=>setMode('tiles');
@@ -144,5 +163,5 @@ $('back').onclick=()=>{pause();seek(idx-1)};
 $('next').onclick=()=>{pause();seek(idx+1)};
 $('source-language').onchange=showSource;
 $('algorithm-source').open=matchMedia('(min-width: 930px)').matches;
-$('code').value=samples[language];generate();build('bubble',true);requestAnimationFrame(loop);
+$('code').value=draft.get(language);generate();build('bubble',true);requestAnimationFrame(loop);
 }};
